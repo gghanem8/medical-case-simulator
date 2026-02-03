@@ -1,0 +1,128 @@
+<!-- Medical Case Simulator: Pulmonary Embolism Case -->
+<style>
+#case-simulator {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+#case-simulator h2, #case-simulator h3 {
+    color: #4CAF50;
+}
+form label {
+    display: block;
+    margin: 0.3rem 0;
+}
+button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    margin-top: 1rem;
+    cursor: pointer;
+    border-radius: 5px;
+}
+button:hover { background-color: #45a049; }
+#results-section ul { list-style: none; padding: 0; }
+#results-section li { margin-bottom: 0.5rem; }
+input[type="text"] { width: 100%; padding: 0.5rem; margin: 0.5rem 0; border-radius:5px; border:1px solid #ccc; }
+</style>
+
+<div id="case-simulator">
+    <h2>Medical Case Simulator</h2>
+    <p id="case-description">
+        A 73-year-old man with no significant past medical history suffered a fall 2 weeks ago and has mostly rested in bed since. 
+        He now presents to the emergency department with shortness of breath and pleuritic chest pain.
+    </p>
+    
+    <form id="orders-form">
+        <h3>Select Tests:</h3>
+        <input type="text" id="search-tests" placeholder="Search for tests..." />
+
+        <div id="test-options" style="max-height: 300px; overflow-y: auto; border:1px solid #ccc; padding:0.5rem;">
+            <!-- JS will populate checkboxes here -->
+        </div>
+
+        <button type="submit">Submit Orders</button>
+    </form>
+
+    <div id="results-section" style="display:none;">
+        <h3>Order Results</h3>
+        <p><strong>Diagnosis:</strong> Pulmonary Embolism</p>
+        <div id="results"></div>
+    </div>
+</div>
+
+<script>
+// List of 100 common tests with hidden costs and recommended flags
+const testData = {};
+const testNames = [
+    "CBC","BMP","CMP","LFTs","Troponin","BNP","D-dimer","PT/INR","PTT","ABG",
+    "Urinalysis","Urine Culture","Blood Culture","Chest X-ray","CT Chest","CT Abdomen","CT Pelvis",
+    "MRI Brain","MRI Spine","Echocardiogram","EKG","Stress Test","Cardiac Cath","Pulmonary Function Test",
+    "Ultrasound Abdomen","Ultrasound Leg","X-ray Hip","X-ray Knee","X-ray Spine","DXA Scan","Lipid Panel",
+    "TSH","Free T4","HbA1c","Fasting Glucose","Vitamin D","CRP","ESR","Procalcitonin","PT","PTT",
+    "INR","Amylase","Lipase","Stool Culture","Stool Occult Blood","HIV Test","Hepatitis Panel","COVID Test",
+    "Influenza Test","Rapid Strep","Monospot","ANA","Rheumatoid Factor","Creatine Kinase","BNP","ABG",
+    "Coagulation Panel","Electrolytes","Magnesium","Phosphate","Calcium","Iron Studies","Ferritin","Folate","Vitamin B12",
+    "CXR Lateral","CT Pulmonary Angiogram","VQ Scan","Leg Doppler Ultrasound","Cardiac MRI","EEG","EMG",
+    "Skin Biopsy","Endoscopy","Colonoscopy","Capsule Endoscopy","Urine Protein","24h Urine Collection","Sputum Culture",
+    "Thyroid Antibodies","Autoimmune Panel","Blood Gas Analysis","Lumbar Puncture","CSF Analysis","Echocardiogram Stress",
+    "PET Scan","Sleep Study","Genetic Panel","ABPM","Holter Monitor","Tilt Table Test","Audiogram","Ophthalmology Exam",
+    "Pulmonary Function Test Full","Arterial Line","Central Line Placement","Biopsy Kidney","Liver Biopsy","Bone Marrow Biopsy"
+];
+
+testNames.forEach((name, i)=>{
+    testData[name] = {
+        cost: Math.floor(Math.random()*500)+50, // hidden cost
+        recommended: ["D-dimer","CT Pulmonary Angiogram","Leg Doppler Ultrasound","CBC","BMP","EKG","Chest X-ray"].includes(name)
+    };
+});
+
+// Populate checkboxes
+const testOptionsDiv = document.getElementById('test-options');
+function renderTests(filter="") {
+    testOptionsDiv.innerHTML = "";
+    Object.keys(testData).filter(name=>name.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(name=>{
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="checkbox" name="orders" value="${name}"> ${name}`;
+        testOptionsDiv.appendChild(label);
+    });
+}
+renderTests();
+
+// Search functionality
+document.getElementById('search-tests').addEventListener('input', function(){
+    renderTests(this.value);
+});
+
+// Handle form submission
+const ordersForm = document.getElementById('orders-form');
+const resultsSection = document.getElementById('results-section');
+const resultsDiv = document.getElementById('results');
+
+ordersForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const selectedOrders = Array.from(document.querySelectorAll('input[name="orders"]:checked'))
+                                .map(input=>input.value);
+    if(selectedOrders.length === 0){ alert("Select at least one test."); return; }
+
+    let totalCost = 0;
+    let resultsHTML = '<ul>';
+    selectedOrders.forEach(order=>{
+        const cost = testData[order].cost;
+        const rec = testData[order].recommended ? "✅ Appropriate" : "❌ Not Recommended";
+        totalCost += cost;
+        resultsHTML += `<li>${order} - ${rec} - $${cost}</li>`;
+    });
+    resultsHTML += `</ul><p><strong>Total Cost:</strong> $${totalCost}</p>`;
+
+    resultsDiv.innerHTML = resultsHTML;
+    resultsSection.style.display = 'block';
+});
+</script>
